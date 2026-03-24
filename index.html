@@ -2,672 +2,846 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SIGNAL — 気づきを、行動へ。</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SIGNAL — ちいさなサインに気づくために</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Noto+Sans+JP:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;600;800&family=Noto+Sans+JP:wght@300;400;500&family=DM+Mono:wght@400&display=swap');
 
-  :root {
-    --bg: #0d0d0d;
-    --surface: #141414;
-    --surface2: #1c1c1c;
-    --border: #2a2a2a;
-    --text: #f0ede8;
-    --muted: #666;
-    --accent: #e84c3d;
-    --accent2: #f0a500;
-    --safe: #3dd68c;
-    --nav-h: 60px;
-  }
+:root {
+  --bg:       #f7f5f2;
+  --white:    #ffffff;
+  --ink:      #1c1a18;
+  --muted:    #9c9890;
+  --border:   #e6e2dc;
+  --red:      #c0392b;
+  --red-bg:   rgba(192,57,43,.07);
+  --green:    #2e7d5a;
+  --green-bg: rgba(46,125,90,.07);
+  --amber:    #a0622a;
+  --nav-h:    58px;
+  --pad:      20px;       /* universal horizontal padding */
+  --r:        10px;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-weight: 300; }
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 300;
+  max-width: 430px;
+  margin: 0 auto;
+}
 
-  /* NAV */
-  nav {
-    position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
-    background: var(--surface); border-top: 1px solid var(--border);
-    display: flex; z-index: 100;
-  }
-  .nav-item {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 4px; cursor: pointer; font-size: 10px; color: var(--muted);
-    transition: color .2s; letter-spacing: .05em; border: none; background: none;
-  }
-  .nav-item.active { color: var(--accent); }
-  .nav-icon { font-size: 20px; line-height: 1; }
+/* ── LAYOUT ── */
+#app { display:flex; flex-direction:column; height:100vh; height:100dvh; }
 
-  /* SCREENS */
-  .screen {
-    display: none; flex-direction: column; min-height: 100vh;
-    padding-bottom: calc(var(--nav-h) + 16px);
-    animation: fadeIn .3s ease;
-  }
-  .screen.active { display: flex; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+/* ── ENTRY ── */
+#entry {
+  flex:1; display:flex; flex-direction:column; justify-content:center;
+  padding: calc(env(safe-area-inset-top,0px) + 48px) 0 calc(env(safe-area-inset-bottom,0px) + 40px);
+  background: var(--white); position:relative; overflow:hidden;
+}
+#entry.hidden { display:none; }
+.entry-bg {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 80% 55% at 50% 28%, rgba(192,57,43,.06) 0%, transparent 68%);
+  pointer-events:none;
+}
+.entry-content {
+  padding: 0 var(--pad);
+  opacity:0; transform:translateY(14px);
+  animation: rise .65s .1s ease forwards;
+}
+.entry-logo { display:flex; align-items:center; gap:8px; margin-bottom:44px; }
+.entry-sigil { width:22px; height:22px; }
+.entry-sigil svg { width:100%; height:100%; }
+.entry-appname { font-family:'DM Mono',monospace; font-size:12px; letter-spacing:.35em; color:var(--muted); }
+.entry-headline {
+  font-family:'Shippori Mincho B1',serif; font-size:28px; line-height:1.75; font-weight:600;
+  margin-bottom:20px;
+}
+.entry-headline .hl { color:var(--red); }
+.entry-body { font-size:13px; line-height:2; color:var(--muted); margin-bottom:40px; }
+.entry-cta { display:flex; flex-direction:column; gap:10px; }
+.cta-main {
+  width:100%; padding:17px; background:var(--red); color:#fff;
+  font-family:'Noto Sans JP',sans-serif; font-size:14px; font-weight:500;
+  border:none; border-radius:var(--r); cursor:pointer; letter-spacing:.06em; transition:opacity .15s;
+}
+.cta-main:active { opacity:.8; }
+.cta-sub {
+  width:100%; padding:15px; background:transparent; color:var(--muted);
+  font-family:'Noto Sans JP',sans-serif; font-size:13px; font-weight:300;
+  border:1px solid var(--border); border-radius:var(--r); cursor:pointer; letter-spacing:.04em; transition:color .15s,border-color .15s;
+}
+.cta-sub:active { color:var(--red); border-color:var(--red); }
 
-  /* HEADER */
-  .screen-header {
-    padding: 52px 24px 24px;
-    border-bottom: 1px solid var(--border);
-  }
-  .screen-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
-  .screen-title { font-family: 'DM Serif Display', serif; font-size: 28px; line-height: 1.2; }
-  .screen-title em { font-style: italic; color: var(--accent); }
+/* ── MAIN ── */
+#main { flex:1; display:none; flex-direction:column; overflow:hidden; }
+#main.visible { display:flex; }
 
-  /* HOME */
-  .home-hero {
-    padding: 32px 24px 24px;
-    border-bottom: 1px solid var(--border);
-  }
-  .today-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: .2em; margin-bottom: 12px; }
-  .counter-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-  .big-number {
-    font-family: 'DM Serif Display', serif; font-size: 72px; line-height: 1;
-    color: var(--accent);
-    animation: countUp 2s ease-out forwards;
-  }
-  @keyframes countUp { from { opacity: 0; } to { opacity: 1; } }
-  .unit { font-size: 16px; color: var(--muted); }
-  .counter-sub { font-size: 12px; color: var(--muted); line-height: 1.6; }
+/* ── TABBAR ── */
+.tabbar {
+  height:var(--nav-h); background:rgba(247,245,242,.96);
+  backdrop-filter:blur(14px); border-top:1px solid var(--border);
+  display:flex; flex-shrink:0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tab {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; cursor:pointer; font-size:9px; letter-spacing:.05em; color:var(--muted);
+  border:none; background:none; font-family:'Noto Sans JP',sans-serif; font-weight:300;
+  transition:color .15s;
+}
+.tab.on { color:var(--red); }
+.tab-icon { font-size:18px; line-height:1; }
 
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); margin: 0; }
-  .stat-cell { background: var(--surface); padding: 20px; }
-  .stat-num { font-family: 'DM Serif Display', serif; font-size: 32px; margin-bottom: 4px; }
-  .stat-num.yellow { color: var(--accent2); }
-  .stat-num.green { color: var(--safe); }
-  .stat-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+/* ── PANELS ── */
+.panels { flex:1; overflow:hidden; position:relative; }
+.panel {
+  position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; display:none; background:var(--bg);
+  animation:fadein .22s ease;
+}
+.panel.on { display:block; }
+@keyframes fadein { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+@keyframes rise   { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
 
-  .alert-banner {
-    margin: 0; padding: 16px 24px;
-    background: rgba(232,76,61,.08); border-bottom: 1px solid rgba(232,76,61,.2);
-    display: flex; align-items: center; gap: 12px;
-  }
-  .alert-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; flex-shrink: 0; }
-  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.4)} }
-  .alert-text { font-size: 12px; line-height: 1.5; }
-  .alert-text strong { color: var(--accent); font-weight: 500; }
+/* ── PANEL HEADER ── */
+.ph {
+  padding: 44px var(--pad) 20px;
+  border-bottom:1px solid var(--border); background:var(--white);
+}
+.ph-eye { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:10px; }
+.ph-title { font-family:'Shippori Mincho B1',serif; font-size:24px; line-height:1.55; font-weight:600; }
+.ph-title .hl { color:var(--red); }
 
-  .quick-actions { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
-  .qa-title { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: .15em; margin-bottom: 4px; }
-  .action-btn {
-    display: flex; align-items: center; gap: 16px; padding: 16px 20px;
-    background: var(--surface2); border: 1px solid var(--border); border-radius: 2px;
-    cursor: pointer; transition: border-color .2s, background .2s; text-align: left;
-  }
-  .action-btn:hover { border-color: var(--accent); background: rgba(232,76,61,.05); }
-  .action-btn.primary { border-color: var(--accent); background: rgba(232,76,61,.08); }
-  .action-icon { font-size: 24px; flex-shrink: 0; }
-  .action-text h3 { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
-  .action-text p { font-size: 11px; color: var(--muted); }
+/* ── UNIVERSAL SECTION WRAPPER ── */
+.sec {
+  padding: 20px var(--pad) 0;
+}
+.sec.last { padding-bottom: 28px; }
+.sec-label {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.2em; color:var(--muted); margin-bottom:14px;
+}
 
-  /* DATA */
-  .data-section { padding: 24px; border-bottom: 1px solid var(--border); }
-  .section-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: .15em; margin-bottom: 16px; }
-  .heatmap { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-  .heat-cell {
-    aspect-ratio: 1; border-radius: 2px; cursor: pointer;
-    transition: transform .15s, opacity .15s; position: relative;
-  }
-  .heat-cell:hover { transform: scale(1.15); opacity: .9; }
-  .heat-0 { background: #1e1e1e; }
-  .heat-1 { background: #4a1a1a; }
-  .heat-2 { background: #7a2020; }
-  .heat-3 { background: #b03030; }
-  .heat-4 { background: var(--accent); }
+/* ── HOME ── */
+.home-stat {
+  margin: 20px var(--pad) 0;
+  padding:16px 18px; background:var(--white); border:1px solid var(--border); border-radius:var(--r);
+  display:flex; align-items:center; gap:12px;
+}
+.hs-dot { width:7px; height:7px; border-radius:50%; background:var(--red); flex-shrink:0; animation:blink 2.4s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 55%{opacity:.2} }
+.hs-text { font-size:12px; line-height:1.7; flex:1; }
+.hs-text b { color:var(--red); font-weight:500; }
+.hs-year { font-family:'DM Mono',monospace; font-size:9px; color:var(--muted); flex-shrink:0; }
 
-  .trend-chart { position: relative; height: 120px; }
-  .trend-svg { width: 100%; height: 100%; }
+.home-cards { padding: 16px var(--pad) 28px; display:flex; flex-direction:column; gap:10px; }
+.hc-lbl { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.18em; color:var(--muted); margin-bottom:2px; }
+.card {
+  display:flex; align-items:center; gap:14px;
+  padding:16px 18px; background:var(--white); border:1px solid var(--border); border-radius:var(--r);
+  cursor:pointer; transition:border-color .15s,box-shadow .15s; text-align:left; width:100%;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.card:active { border-color:var(--red); box-shadow:0 2px 10px rgba(192,57,43,.08); }
+.card.primary { border-color:rgba(192,57,43,.35); background:var(--red-bg); }
+.card-icon { width:40px; height:40px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.card.primary .card-icon { background:rgba(192,57,43,.1); }
+.card-body { flex:1; }
+.card-title { font-size:13px; font-weight:500; margin-bottom:2px; }
+.card-desc  { font-size:11px; color:var(--muted); line-height:1.5; }
+.card-arrow { color:var(--muted); font-size:18px; }
 
-  .pref-list { display: flex; flex-direction: column; gap: 8px; }
-  .pref-row { display: flex; align-items: center; gap: 12px; }
-  .pref-name { font-size: 12px; width: 80px; flex-shrink: 0; }
-  .pref-bar-bg { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
-  .pref-bar { height: 100%; border-radius: 2px; background: var(--accent); transition: width 1s ease; }
-  .pref-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); width: 50px; text-align: right; }
+/* ── DATA ── */
+.counter-hero {
+  margin: 20px var(--pad) 0;
+  padding:22px 20px; background:var(--white); border:1px solid var(--border); border-radius:var(--r);
+}
+.ch-lbl { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.2em; color:var(--muted); margin-bottom:10px; }
+.ch-row { display:flex; align-items:baseline; gap:6px; margin-bottom:4px; }
+.ch-num { font-family:'Shippori Mincho B1',serif; font-size:60px; line-height:1; color:var(--red); font-weight:800; }
+.ch-unit { font-size:14px; color:var(--muted); }
+.ch-sub { font-size:11px; color:var(--muted); line-height:1.75; }
 
-  /* CHECK */
-  .check-intro { padding: 24px; border-bottom: 1px solid var(--border); }
-  .check-intro p { font-size: 13px; line-height: 1.8; color: #aaa; }
-  .check-intro strong { color: var(--safe); font-weight: 500; }
+/* ── HEATMAP: labelled grid ── */
+.hm-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+}
+.hm-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  cursor: default;
+  overflow: hidden;
+}
+.hm-cell-bg { position:absolute; inset:0; border-radius:3px; }
+.hc0 { background:#ede9e3; }
+.hc1 { background:#e2c6c2; }
+.hc2 { background:#c99590; }
+.hc3 { background:#b36258; }
+.hc4 { background:var(--red); }
+.hm-label {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:5.5px; font-weight:400; line-height:1.1; text-align:center;
+  padding:1px;
+  color:rgba(0,0,0,.55);
+  font-family:'Noto Sans JP',sans-serif;
+  pointer-events:none;
+  word-break:keep-all;
+}
+.hc3 .hm-label, .hc4 .hm-label { color:rgba(255,255,255,.85); }
 
-  .flow-container { padding: 24px; }
-  .flow-step { display: none; animation: fadeIn .3s ease; }
-  .flow-step.active { display: block; }
+.hm-legend { display:flex; align-items:center; gap:6px; margin-top:10px; }
+.hm-legend span { font-size:10px; color:var(--muted); }
+.lb { width:14px; height:7px; border-radius:2px; }
 
-  .question-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 2px;
-    padding: 24px; margin-bottom: 16px;
-  }
-  .q-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: .15em; margin-bottom: 8px; }
-  .q-text { font-size: 16px; line-height: 1.7; margin-bottom: 20px; }
-  .q-options { display: flex; flex-direction: column; gap: 8px; }
-  .q-btn {
-    padding: 12px 16px; background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 13px;
-    text-align: left; cursor: pointer; border-radius: 2px; transition: all .2s;
-  }
-  .q-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.note-box {
+  margin-top:10px; padding:12px 14px;
+  background:var(--bg); border-radius:6px;
+  font-size:11px; color:var(--muted); line-height:1.8;
+}
+.note-box b { color:var(--ink); font-weight:500; }
 
-  .result-card {
-    background: var(--surface); border-radius: 2px; padding: 28px; text-align: center;
-  }
-  .result-icon { font-size: 48px; margin-bottom: 16px; }
-  .result-title { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 12px; }
-  .result-body { font-size: 13px; color: #aaa; line-height: 1.8; margin-bottom: 24px; }
-  .result-action {
-    display: block; padding: 14px; background: var(--accent); color: white;
-    font-family: 'Noto Sans JP', sans-serif; font-size: 13px; font-weight: 500;
-    border: none; border-radius: 2px; cursor: pointer; width: 100%; letter-spacing: .05em;
-  }
-  .result-sub {
-    margin-top: 12px; font-size: 11px; color: var(--muted); cursor: pointer; text-decoration: underline; background: none; border: none; color: var(--muted); width: 100%;
-  }
+.trend-wrap { height:110px; }
+.trend-wrap svg { width:100%; height:100%; overflow:visible; }
 
-  /* REPORT */
-  .report-notice {
-    margin: 24px; padding: 16px 20px;
-    background: rgba(61,214,140,.06); border: 1px solid rgba(61,214,140,.2); border-radius: 2px;
-  }
-  .notice-title { color: var(--safe); font-size: 13px; font-weight: 500; margin-bottom: 6px; }
-  .notice-body { font-size: 12px; color: #888; line-height: 1.7; }
+.bars { display:flex; flex-direction:column; gap:9px; }
+.bar-row { display:flex; align-items:center; gap:10px; }
+.bar-name { font-size:11px; width:68px; flex-shrink:0; }
+.bar-bg { flex:1; height:3px; background:var(--border); border-radius:2px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:2px; background:var(--red); }
+.bar-num { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); width:48px; text-align:right; }
 
-  .steps-list { padding: 0 24px; display: flex; flex-direction: column; gap: 1px; }
-  .step-item {
-    display: flex; gap: 16px; padding: 20px;
-    background: var(--surface); border: 1px solid var(--border);
-  }
-  .step-num {
-    font-family: 'DM Serif Display', serif; font-size: 32px; color: var(--accent);
-    line-height: 1; flex-shrink: 0; width: 32px;
-  }
-  .step-content h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
-  .step-content p { font-size: 12px; color: var(--muted); line-height: 1.7; }
-  .step-content .step-link {
-    display: inline-block; margin-top: 10px; font-family: 'DM Mono', monospace;
-    font-size: 11px; color: var(--accent); letter-spacing: .05em; text-decoration: none;
-  }
+.divider { border:none; border-top:1px solid var(--border); margin: 16px var(--pad) 0; }
 
-  .call-btn {
-    margin: 24px; display: flex; align-items: center; justify-content: center; gap: 12px;
-    padding: 18px; background: var(--accent); border: none; border-radius: 2px;
-    color: white; font-family: 'Noto Sans JP', sans-serif; font-size: 15px; font-weight: 500;
-    cursor: pointer; letter-spacing: .05em;
-  }
-  .call-icon { font-size: 20px; }
-  .anon-note { padding: 0 24px 24px; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.7; }
+.case-strip {
+  margin: 16px var(--pad) 0;
+  padding:16px 18px; background:var(--white);
+  border-left:3px solid var(--red); border-radius:0 var(--r) var(--r) 0;
+}
+.cs-tag { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.18em; color:var(--muted); margin-bottom:8px; }
+.cs-text { font-size:12px; line-height:1.9; color:#5a5650; }
+.cs-text b { color:var(--red); font-weight:500; }
 
-  /* MAP */
-  .map-placeholder {
-    margin: 24px; height: 220px; background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 2px; display: flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 8px; color: var(--muted);
-  }
-  .map-icon { font-size: 32px; }
-  .map-note { font-size: 12px; }
+.proto-banner {
+  margin: 16px var(--pad) 0;
+  padding:13px 16px; background:rgba(160,98,42,.07); border:1px solid rgba(160,98,42,.22); border-radius:var(--r);
+  display:flex; gap:10px; align-items:flex-start;
+}
+.pb-icon { font-size:15px; flex-shrink:0; margin-top:1px; }
+.pb-text { font-size:11px; color:#7a5020; line-height:1.8; }
+.pb-text b { font-weight:500; }
 
-  .facility-list { padding: 0 24px; display: flex; flex-direction: column; gap: 8px; }
-  .facility-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 2px;
-    padding: 16px 20px; display: flex; align-items: center; gap: 16px;
-  }
-  .fac-icon { font-size: 24px; flex-shrink: 0; }
-  .fac-info { flex: 1; }
-  .fac-name { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
-  .fac-detail { font-size: 11px; color: var(--muted); line-height: 1.5; }
-  .fac-badge {
-    font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em;
-    padding: 3px 6px; border-radius: 2px;
-  }
-  .badge-24 { background: rgba(232,76,61,.15); color: var(--accent); }
-  .badge-free { background: rgba(61,214,140,.12); color: var(--safe); }
+/* ── CHECK ── */
+.reassure {
+  margin: 16px var(--pad) 0;
+  padding:14px 16px; background:var(--green-bg); border:1px solid rgba(46,125,90,.18); border-radius:var(--r);
+}
+.reassure-t { font-size:12px; color:var(--green); font-weight:500; margin-bottom:5px; }
+.reassure-b { font-size:12px; color:#4a7060; line-height:1.75; }
 
-  .search-bar {
-    margin: 24px 24px 16px; display: flex; gap: 8px;
-  }
-  .search-input {
-    flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    font-family: 'Noto Sans JP', sans-serif; font-size: 13px; padding: 10px 14px; border-radius: 2px;
-  }
-  .search-input:focus { outline: none; border-color: var(--accent); }
-  .search-btn {
-    padding: 10px 16px; background: var(--surface2); border: 1px solid var(--border);
-    color: var(--muted); border-radius: 2px; cursor: pointer; font-size: 16px;
-  }
+.flow { padding:16px var(--pad) 28px; }
+.fstep { display:none; animation:fadein .22s ease; }
+.fstep.on { display:block; }
+.qcard { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:22px 20px; margin-bottom:12px; }
+.qprog { display:flex; gap:4px; margin-bottom:14px; }
+.qp { flex:1; height:2px; background:var(--border); border-radius:1px; }
+.qp.done { background:var(--red); }
+.qlabel { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.15em; color:var(--muted); margin-bottom:9px; }
+.qtext { font-family:'Shippori Mincho B1',serif; font-size:17px; line-height:1.7; font-weight:600; margin-bottom:20px; }
+.qopts { display:flex; flex-direction:column; gap:8px; }
+.qopt {
+  display:flex; align-items:center; gap:10px; padding:12px 14px;
+  background:var(--bg); border:1px solid var(--border); color:var(--ink);
+  border-radius:var(--r); font-family:'Noto Sans JP',sans-serif; font-size:13px; font-weight:300;
+  cursor:pointer; text-align:left; transition:border-color .15s,background .15s;
+}
+.qopt:active { border-color:var(--red); background:var(--red-bg); color:var(--red); }
+.qopt-dot { width:6px; height:6px; border-radius:50%; border:1.5px solid var(--muted); flex-shrink:0; }
+.rcard { background:var(--white); border-radius:var(--r); overflow:hidden; }
+.rband { height:4px; }
+.rband.low{background:var(--green)} .rband.mid{background:var(--amber)} .rband.high{background:var(--red)}
+.rinner { padding:24px 20px; }
+.rbadge { display:inline-block; font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.14em; padding:3px 9px; border-radius:20px; margin-bottom:12px; }
+.rbadge.low{background:var(--green-bg);color:var(--green)} .rbadge.mid{background:rgba(160,98,42,.09);color:var(--amber)} .rbadge.high{background:var(--red-bg);color:var(--red)}
+.rtitle { font-family:'Shippori Mincho B1',serif; font-size:19px; font-weight:600; line-height:1.55; margin-bottom:10px; }
+.rbody { font-size:12px; color:var(--muted); line-height:1.9; margin-bottom:20px; white-space:pre-line; }
+.rbtn { display:block; width:100%; padding:14px; text-align:center; border:none; border-radius:var(--r); font-family:'Noto Sans JP',sans-serif; font-size:13px; font-weight:500; letter-spacing:.05em; cursor:pointer; transition:opacity .15s; }
+.rbtn:active{opacity:.78} .rbtn.green{background:var(--green);color:#fff} .rbtn.amber{background:var(--amber);color:#fff} .rbtn.red{background:var(--red);color:#fff}
+.rmemo { display:block; width:100%; margin-top:9px; padding:12px; text-align:center; font-size:12px; color:var(--muted); background:none; border:1px solid var(--border); border-radius:var(--r); cursor:pointer; font-family:'Noto Sans JP',sans-serif; }
+.rreset { display:block; width:100%; margin-top:14px; padding:8px; text-align:center; font-size:11px; color:var(--muted); background:none; border:none; cursor:pointer; font-family:'Noto Sans JP',sans-serif; }
 
-  /* LOGO */
-  .app-logo {
-    display: flex; align-items: center; gap: 10px;
-    padding: 52px 24px 0;
-  }
-  .logo-mark {
-    width: 32px; height: 32px; position: relative;
-  }
-  .logo-mark svg { width: 100%; height: 100%; }
-  .logo-text { font-family: 'DM Mono', monospace; font-size: 16px; letter-spacing: .3em; }
-  .logo-sub { font-size: 10px; color: var(--muted); letter-spacing: .1em; }
+/* ── REPORT ── */
+.promise { margin:16px var(--pad) 0; padding:16px 18px; background:var(--green-bg); border:1px solid rgba(46,125,90,.18); border-radius:var(--r); }
+.promise-t { font-size:13px; color:var(--green); font-weight:500; margin-bottom:9px; }
+.promise-list { list-style:none; display:flex; flex-direction:column; gap:5px; }
+.promise-list li { font-size:12px; color:#4a7060; line-height:1.65; display:flex; align-items:flex-start; gap:7px; }
+.promise-list li::before { content:"✓"; color:var(--green); font-weight:500; flex-shrink:0; }
+.steps { padding:16px var(--pad) 0; display:flex; flex-direction:column; }
+.step { display:flex; gap:14px; padding:18px 0; border-bottom:1px solid var(--border); }
+.step:last-child { border-bottom:none; }
+.step-n { width:30px; height:30px; border-radius:50%; border:1.5px solid var(--red); color:var(--red); display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:11px; flex-shrink:0; margin-top:2px; }
+.step-b { flex:1; }
+.step-t { font-size:13px; font-weight:500; margin-bottom:5px; }
+.step-d { font-size:12px; color:var(--muted); line-height:1.8; }
+.step-tag { display:inline-block; margin-top:7px; font-size:10px; color:var(--green); background:var(--green-bg); padding:2px 8px; border-radius:3px; }
+.report-cta { padding:20px var(--pad) 28px; }
+.call-btn { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; padding:17px; background:var(--red); color:#fff; font-family:'Noto Sans JP',sans-serif; font-size:14px; font-weight:500; border:none; border-radius:var(--r); cursor:pointer; letter-spacing:.07em; transition:opacity .15s; }
+.call-btn:active{opacity:.8}
+.call-note { margin-top:12px; font-size:11px; color:var(--muted); line-height:1.8; text-align:center; }
+
+/* ── MAP ── */
+.map-search { padding:20px var(--pad) 14px; }
+.srow { display:flex; gap:8px; }
+.sinput { flex:1; background:var(--white); border:1px solid var(--border); color:var(--ink); font-family:'Noto Sans JP',sans-serif; font-size:13px; font-weight:300; padding:11px 14px; border-radius:var(--r); }
+.sinput:focus{outline:none;border-color:var(--red)}
+.sbtn { padding:11px 14px; background:var(--white); border:1px solid var(--border); border-radius:var(--r); cursor:pointer; font-size:15px; color:var(--muted); }
+.map-ph { margin:0 var(--pad); height:170px; background:var(--white); border:1px solid var(--border); border-radius:var(--r); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; }
+.map-ph-icon{font-size:28px;opacity:.3} .map-ph-txt{font-size:11px;color:var(--muted)}
+.pin189 { margin:14px var(--pad) 0; padding:15px 18px; background:var(--red); border-radius:var(--r); display:flex; align-items:center; gap:13px; cursor:pointer; }
+.p189i{font-size:22px} .p189b{flex:1} .p189name{color:#fff;font-size:13px;font-weight:500;margin-bottom:1px} .p189sub{color:rgba(255,255,255,.65);font-size:11px} .p189num{font-family:'DM Mono',monospace;font-size:22px;color:#fff}
+.fac-list { padding:14px var(--pad) 28px; display:flex; flex-direction:column; gap:8px; }
+.fac-lbl { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.18em; color:var(--muted); padding:8px 0 4px; }
+.fac { background:var(--white); border:1px solid var(--border); border-radius:var(--r); padding:14px 16px; display:flex; align-items:flex-start; gap:11px; }
+.fac-icon{font-size:18px;margin-top:1px} .fac-info{flex:1} .fac-name{font-size:13px;font-weight:500;margin-bottom:3px} .fac-detail{font-size:11px;color:var(--muted);line-height:1.7}
+.badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.07em;padding:3px 7px;border-radius:3px;flex-shrink:0;margin-top:1px}
+.b24{background:var(--red-bg);color:var(--red)} .bfree{background:var(--green-bg);color:var(--green)}
+
+/* ── ABOUT ── */
+.about-body { font-size:13px; color:#5a5650; line-height:1.9; }
+.about-body b { color:var(--ink); font-weight:500; }
+.studio-card { margin:0 var(--pad); padding:18px 20px; background:var(--white); border:1px solid var(--border); border-radius:var(--r); display:flex; align-items:center; gap:14px; }
+.sc-logo { width:40px; height:40px; background:var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sc-logo svg{width:22px;height:22px} .sc-body{flex:1} .sc-name{font-size:13px;font-weight:500;margin-bottom:2px} .sc-url{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)} .sc-arrow{color:var(--muted);font-size:18px}
+.cf-lbl { font-size:11px; color:var(--muted); margin-bottom:3px; display:block; }
+.cf-input,.cf-select,.cf-textarea { width:100%; background:var(--white); border:1px solid var(--border); color:var(--ink); font-family:'Noto Sans JP',sans-serif; font-size:13px; font-weight:300; padding:11px 14px; border-radius:var(--r); }
+.cf-input:focus,.cf-select:focus,.cf-textarea:focus{outline:none;border-color:var(--red)}
+.cf-textarea { resize:vertical; min-height:90px; line-height:1.7; }
+.cf-select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239c9890' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; }
+.cf-submit { width:100%; padding:15px; background:var(--red); color:#fff; font-family:'Noto Sans JP',sans-serif; font-size:14px; font-weight:500; border:none; border-radius:var(--r); cursor:pointer; letter-spacing:.05em; transition:opacity .15s; }
+.cf-submit:active{opacity:.8}
+.cf-note { font-size:11px; color:var(--muted); line-height:1.7; text-align:center; }
 </style>
 </head>
 <body>
+<div id="app">
 
-<!-- ① HOME -->
-<div class="screen active" id="screen-home">
-  <div class="app-logo">
-    <div class="logo-mark">
-      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="16" cy="16" r="15" stroke="#e84c3d" stroke-width="1.5"/>
-        <circle cx="16" cy="16" r="6" fill="#e84c3d" opacity=".3"/>
-        <circle cx="16" cy="16" r="2" fill="#e84c3d"/>
-        <line x1="16" y1="1" x2="16" y2="8" stroke="#e84c3d" stroke-width="1.5"/>
-        <line x1="16" y1="24" x2="16" y2="31" stroke="#e84c3d" stroke-width="1.5"/>
-        <line x1="1" y1="16" x2="8" y2="16" stroke="#e84c3d" stroke-width="1.5"/>
-        <line x1="24" y1="16" x2="31" y2="16" stroke="#e84c3d" stroke-width="1.5"/>
-      </svg>
-    </div>
-    <div>
-      <div class="logo-text">SIGNAL</div>
-      <div class="logo-sub">気づきを、行動へ。</div>
-    </div>
-  </div>
-
-  <div class="home-hero">
-    <div class="today-label">TODAY / 日本全国</div>
-    <div class="counter-row">
-      <div class="big-number" id="counter">—</div>
-      <div class="unit">件</div>
-    </div>
-    <div class="counter-sub">推計：本日通報された児童虐待相談件数<br>（厚生労働省データより推計）</div>
-  </div>
-
-  <div class="alert-banner">
-    <div class="alert-dot"></div>
-    <div class="alert-text">
-      <strong>2023年度</strong>、全国の児童相談所が対応した件数は<strong>219,170件</strong>。過去最多を更新。
-    </div>
-  </div>
-
-  <div class="stat-grid">
-    <div class="stat-cell">
-      <div class="stat-num yellow">67%</div>
-      <div class="stat-desc">心理的虐待が<br>最多。DV目撃含む</div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-num">0〜3歳</div>
-      <div class="stat-desc">死亡事例の<br>多数を占める年齢層</div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-num green">189</div>
-      <div class="stat-desc">児童相談所<br>全国共通ダイヤル</div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-num">無料</div>
-      <div class="stat-desc">通報は匿名可・<br>費用ゼロ</div>
-    </div>
-  </div>
-
-  <div class="quick-actions">
-    <div class="qa-title">今すぐ行動する</div>
-    <button class="action-btn primary" onclick="go('check')">
-      <span class="action-icon">🔍</span>
-      <div class="action-text">
-        <h3>これって虐待？チェックする</h3>
-        <p>気になるサインを3つの質問で確認</p>
+<!-- ══ ENTRY ══ -->
+<div id="entry">
+  <div class="entry-bg"></div>
+  <div class="entry-content">
+    <div class="entry-logo">
+      <div class="entry-sigil">
+        <svg viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="10" stroke="#c0392b" stroke-width="1.2"/>
+          <circle cx="11" cy="11" r="3.5" fill="#c0392b" opacity=".18"/>
+          <circle cx="11" cy="11" r="1.3" fill="#c0392b"/>
+          <line x1="11" y1="1"    x2="11" y2="5.5"  stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="11" y1="16.5" x2="11" y2="21"   stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="1"  y1="11"   x2="5.5" y2="11"  stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="16.5" y1="11" x2="21" y2="11"   stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
       </div>
+      <span class="entry-appname">SIGNAL</span>
+    </div>
+    <div class="entry-headline">あなたの<span class="hl">「気のせい」</span><br>かもしれない違和感、<br>それでも大丈夫です。</div>
+    <div class="entry-body">ここでは、責められることはありません。<br>確信がなくても、間違えても、<br>あなたが感じたことには意味があります。</div>
+    <div class="entry-cta">
+      <button class="cta-main" onclick="enterApp('check')">少し気になることがある</button>
+      <button class="cta-sub"  onclick="enterApp('report')">すぐ相談したい</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+<div class="panels">
+
+<!-- ── HOME ── -->
+<div class="panel on" id="p-home">
+  <div class="ph">
+    <div class="ph-eye">TODAY</div>
+    <div class="ph-title">今日、あなたの近くで<br>見過ごされているかもしれない<br><span class="hl">サイン</span>があります。</div>
+  </div>
+  <div class="home-stat">
+    <div class="hs-dot"></div>
+    <div class="hs-text">全国で昨年度、<b>219,170件</b>の相談が児童相談所に寄せられました</div>
+    <span class="hs-year">2023年度</span>
+  </div>
+  <div class="home-cards">
+    <div class="hc-lbl">今すぐできること</div>
+    <button class="card primary" onclick="switchTab('check')">
+      <div class="card-icon">🔍</div>
+      <div class="card-body"><div class="card-title">これって虐待？確認する</div><div class="card-desc">「気のせいかも」から始められます</div></div>
+      <span class="card-arrow">›</span>
     </button>
-    <button class="action-btn" onclick="go('report')">
-      <span class="action-icon">📞</span>
-      <div class="action-text">
-        <h3>通報・相談の手順を見る</h3>
-        <p>匿名OK。間違えても大丈夫</p>
-      </div>
+    <button class="card" onclick="switchTab('report')">
+      <div class="card-icon">💬</div>
+      <div class="card-body"><div class="card-title">相談をはじめる</div><div class="card-desc">匿名OK。通報という言葉が重くても</div></div>
+      <span class="card-arrow">›</span>
     </button>
-    <button class="action-btn" onclick="go('map')">
-      <span class="action-icon">📍</span>
-      <div class="action-text">
-        <h3>近くの支援機関を探す</h3>
-        <p>児相・子育て支援センターなど</p>
-      </div>
+    <button class="card" onclick="switchTab('map')">
+      <div class="card-icon">📍</div>
+      <div class="card-body"><div class="card-title">近くの支援機関を探す</div><div class="card-desc">迷ったらここに相談できます</div></div>
+      <span class="card-arrow">›</span>
+    </button>
+    <button class="card" onclick="switchTab('data')">
+      <div class="card-icon">📊</div>
+      <div class="card-body"><div class="card-title">数字で現状を知る</div><div class="card-desc">データで問題の規模を把握する</div></div>
+      <span class="card-arrow">›</span>
     </button>
   </div>
 </div>
 
-<!-- ② DATA -->
-<div class="screen" id="screen-data">
-  <div class="screen-header">
-    <div class="screen-label">DATA VISUALIZATION</div>
-    <div class="screen-title">数字を、<em>人に</em><br>戻すために。</div>
+<!-- ── DATA ── -->
+<div class="panel" id="p-data">
+  <div class="ph">
+    <div class="ph-eye">DATA</div>
+    <div class="ph-title">数字を、<span class="hl">人に</span><br>戻すために。</div>
   </div>
 
-  <div class="data-section">
-    <div class="section-label">都道府県別 相談件数（2023年度）</div>
-    <div class="heatmap" id="heatmap"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;">
-      <span style="font-size:11px;color:var(--muted)">少</span>
-      <div style="display:flex;gap:3px;">
-        <div style="width:16px;height:8px;border-radius:1px;background:#1e1e1e"></div>
-        <div style="width:16px;height:8px;border-radius:1px;background:#4a1a1a"></div>
-        <div style="width:16px;height:8px;border-radius:1px;background:#7a2020"></div>
-        <div style="width:16px;height:8px;border-radius:1px;background:#b03030"></div>
-        <div style="width:16px;height:8px;border-radius:1px;background:var(--accent)"></div>
+  <div class="proto-banner">
+    <span class="pb-icon">🛠️</span>
+    <div class="pb-text"><b>プロトタイプ版</b> — 厚生労働省公表値（2023年度）に基づく参考値です。</div>
+  </div>
+
+  <!-- COUNTER -->
+  <div class="counter-hero">
+    <div class="ch-lbl">TODAY / 全国推計（1日あたり）</div>
+    <div class="ch-row"><div class="ch-num" id="ch-num">—</div><div class="ch-unit">件</div></div>
+    <div class="ch-sub">年間219,170件（2023年度）÷ 365日 の推計値。過去最多を毎年更新中。</div>
+  </div>
+
+  <div class="case-strip">
+    <div class="cs-tag">ANONYMOUS CASE</div>
+    <div class="cs-text">隣の部屋から毎晩、子どもの泣き声が聞こえていた。<b>「気のせいかも」</b>と思いながら3週間。ある日、思い切って189に電話した。専門家はすぐに動いてくれた。</div>
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="sec">
+    <div class="sec-label">都道府県別 相談対応件数（2023年度）</div>
+    <div class="hm-grid" id="heatmap"></div>
+    <div class="hm-legend">
+      <span>少</span>
+      <div style="display:flex;gap:3px">
+        <div class="lb" style="background:#ede9e3"></div>
+        <div class="lb" style="background:#e2c6c2"></div>
+        <div class="lb" style="background:#c99590"></div>
+        <div class="lb" style="background:#b36258"></div>
+        <div class="lb" style="background:var(--red)"></div>
       </div>
-      <span style="font-size:11px;color:var(--muted)">多</span>
+      <span>多</span>
+    </div>
+    <div class="note-box">
+      <b>色が濃いほど件数が多い都道府県</b>です。各マスに都道府県名を表示しています。<br>
+      大阪・東京・神奈川・愛知が上位。全国で年間<b>約22万件</b>の相談が寄せられています。
     </div>
   </div>
 
-  <div class="data-section">
-    <div class="section-label">年度別推移（全国）</div>
-    <div class="trend-chart">
-      <svg class="trend-svg" viewBox="0 0 320 120" preserveAspectRatio="none">
+  <!-- TREND -->
+  <div class="sec">
+    <div class="sec-label">全国 年度別推移（2015〜2023年度）</div>
+    <div class="trend-wrap">
+      <svg viewBox="0 0 320 110" preserveAspectRatio="none">
         <defs>
-          <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e84c3d" stop-opacity="0.4"/>
-            <stop offset="100%" stop-color="#e84c3d" stop-opacity="0"/>
+          <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c0392b" stop-opacity=".12"/>
+            <stop offset="100%" stop-color="#c0392b" stop-opacity="0"/>
           </linearGradient>
         </defs>
-        <path d="M0,110 L40,105 L80,98 L120,85 L160,65 L200,45 L240,28 L280,15 L320,8" stroke="#e84c3d" stroke-width="2" fill="none"/>
-        <path d="M0,110 L40,105 L80,98 L120,85 L160,65 L200,45 L240,28 L280,15 L320,8 L320,120 L0,120 Z" fill="url(#grad)"/>
-        <text x="0" y="118" fill="#555" font-size="9" font-family="monospace">2015</text>
-        <text x="270" y="118" fill="#555" font-size="9" font-family="monospace">2023</text>
-        <text x="280" y="12" fill="#e84c3d" font-size="9" font-family="monospace">21.9万</text>
+        <path d="M0,106 L40,100 L80,92 L120,77 L160,57 L200,37 L240,21 L280,10 L320,4"
+              stroke="#c0392b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0,106 L40,100 L80,92 L120,77 L160,57 L200,37 L240,21 L280,10 L320,4 L320,110 L0,110Z" fill="url(#tg)"/>
+        <text x="2"   y="110" fill="#b8b2aa" font-size="9" font-family="monospace">2015</text>
+        <text x="268" y="110" fill="#b8b2aa" font-size="9" font-family="monospace">2023</text>
+        <text x="2"   y="102" fill="#b8b2aa" font-size="8" font-family="monospace">10.3万</text>
+        <text x="258" y="8"   fill="#c0392b" font-size="9" font-family="monospace">21.9万</text>
+        <circle cx="0"   cy="106" r="2.5" fill="#c0392b" opacity=".5"/>
+        <circle cx="320" cy="4"   r="2.5" fill="#c0392b"/>
       </svg>
     </div>
+    <div class="note-box">2015年の約<b>10.3万件</b>から2023年には<b>21.9万件</b>へ。8年間でほぼ倍増。</div>
   </div>
 
-  <div class="data-section">
-    <div class="section-label">件数 上位 都道府県（2023年度推計）</div>
-    <div class="pref-list">
-      <div class="pref-row"><span class="pref-name">大阪府</span><div class="pref-bar-bg"><div class="pref-bar" style="width:100%"></div></div><span class="pref-num">33,141</span></div>
-      <div class="pref-row"><span class="pref-name">東京都</span><div class="pref-bar-bg"><div class="pref-bar" style="width:90%"></div></div><span class="pref-num">29,810</span></div>
-      <div class="pref-row"><span class="pref-name">神奈川県</span><div class="pref-bar-bg"><div class="pref-bar" style="width:72%"></div></div><span class="pref-num">23,804</span></div>
-      <div class="pref-row"><span class="pref-name">愛知県</span><div class="pref-bar-bg"><div class="pref-bar" style="width:58%"></div></div><span class="pref-num">19,280</span></div>
-      <div class="pref-row"><span class="pref-name">埼玉県</span><div class="pref-bar-bg"><div class="pref-bar" style="width:51%"></div></div><span class="pref-num">16,903</span></div>
-      <div class="pref-row"><span class="pref-name">滋賀県</span><div class="pref-bar-bg"><div class="pref-bar" style="width:12%"></div></div><span class="pref-num">3,921</span></div>
+  <!-- BAR CHART -->
+  <div class="sec last">
+    <div class="sec-label">件数 上位5都道府県（2023年度）</div>
+    <div class="bars">
+      <div class="bar-row"><span class="bar-name">大阪府</span><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><span class="bar-num">33,141</span></div>
+      <div class="bar-row"><span class="bar-name">東京都</span><div class="bar-bg"><div class="bar-fill" style="width:90%"></div></div><span class="bar-num">29,810</span></div>
+      <div class="bar-row"><span class="bar-name">神奈川県</span><div class="bar-bg"><div class="bar-fill" style="width:72%"></div></div><span class="bar-num">23,804</span></div>
+      <div class="bar-row"><span class="bar-name">愛知県</span><div class="bar-bg"><div class="bar-fill" style="width:58%"></div></div><span class="bar-num">19,280</span></div>
+      <div class="bar-row"><span class="bar-name">埼玉県</span><div class="bar-bg"><div class="bar-fill" style="width:51%"></div></div><span class="bar-num">16,903</span></div>
+    </div>
+    <div class="note-box">出典：厚生労働省「令和5年度 児童相談所での児童虐待相談対応件数」</div>
+  </div>
+</div>
+
+<!-- ── CHECK ── -->
+<div class="panel" id="p-check">
+  <div class="ph">
+    <div class="ph-eye">SELF-CHECK</div>
+    <div class="ph-title">「揺れ」を<br><span class="hl">整理</span>しよう。</div>
+  </div>
+  <div class="reassure">
+    <div class="reassure-t">✓ はじめに</div>
+    <div class="reassure-b">「よくわからない」「気のせいかも」<br>そのままの感覚で答えてください。<br>間違えても、あなたは責められません。</div>
+  </div>
+  <div class="flow">
+    <div class="fstep on" id="s1">
+      <div class="qcard">
+        <div class="qprog"><div class="qp done"></div><div class="qp"></div><div class="qp"></div></div>
+        <div class="qlabel">Q 01 / 03</div>
+        <div class="qtext">何が気になりましたか？</div>
+        <div class="qopts">
+          <button class="qopt" onclick="qs(2)"><span class="qopt-dot"></span>体のアザ、傷、変化</button>
+          <button class="qopt" onclick="qs(2)"><span class="qopt-dot"></span>泣き声・叫び声、異常な静けさ</button>
+          <button class="qopt" onclick="qs(2)"><span class="qopt-dot"></span>不潔・栄養不足に見える</button>
+          <button class="qopt" onclick="qs(2)"><span class="qopt-dot"></span>なんとなく、様子がおかしい</button>
+        </div>
+      </div>
+    </div>
+    <div class="fstep" id="s2">
+      <div class="qcard">
+        <div class="qprog"><div class="qp done"></div><div class="qp done"></div><div class="qp"></div></div>
+        <div class="qlabel">Q 02 / 03</div>
+        <div class="qtext">その感覚の強さは？</div>
+        <div class="qopts">
+          <button class="qopt" onclick="qs(3)"><span class="qopt-dot"></span>少し気になる程度</button>
+          <button class="qopt" onclick="qs(3)"><span class="qopt-dot"></span>よくわからないが、ひっかかる</button>
+          <button class="qopt" onclick="qs(3)"><span class="qopt-dot"></span>明らかにおかしいと思う</button>
+        </div>
+      </div>
+    </div>
+    <div class="fstep" id="s3">
+      <div class="qcard">
+        <div class="qprog"><div class="qp done"></div><div class="qp done"></div><div class="qp done"></div></div>
+        <div class="qlabel">Q 03 / 03</div>
+        <div class="qtext">今すぐ危険だと思いますか？</div>
+        <div class="qopts">
+          <button class="qopt" onclick="qr('low')"><span class="qopt-dot"></span>今すぐは大丈夫だと思う</button>
+          <button class="qopt" onclick="qr('mid')"><span class="qopt-dot"></span>わからない</button>
+          <button class="qopt" onclick="qr('high')"><span class="qopt-dot"></span>危険かもしれない</button>
+        </div>
+      </div>
+    </div>
+    <div class="fstep" id="sr">
+      <div class="rcard" id="rc"></div>
+      <button class="rreset" onclick="qreset()">最初からやり直す</button>
     </div>
   </div>
 </div>
 
-<!-- ③ CHECK -->
-<div class="screen" id="screen-check">
-  <div class="screen-header">
-    <div class="screen-label">SELF-CHECK FLOW</div>
-    <div class="screen-title">これって<br><em>虐待</em>？</div>
+<!-- ── REPORT ── -->
+<div class="panel" id="p-report">
+  <div class="ph">
+    <div class="ph-eye">CONSULTATION</div>
+    <div class="ph-title">一緒に<br><span class="hl">確認</span>しましょう。</div>
   </div>
-
-  <div class="check-intro">
-    <p>
-      間違えても<strong>あなたの責任にはなりません</strong>。<br>
-      「もしかして」と思ったなら、それはすでに大切なサインです。
-    </p>
+  <div class="promise">
+    <div class="promise-t">🔒 あなたを守る3つの事実</div>
+    <ul class="promise-list">
+      <li>匿名で相談できます</li>
+      <li>間違えても罰則は一切ありません</li>
+      <li>相談者の情報は法律で守られます</li>
+    </ul>
   </div>
-
-  <div class="flow-container">
-    <!-- Q1 -->
-    <div class="flow-step active" id="step-1">
-      <div class="question-card">
-        <div class="q-num">Q 01 / 03</div>
-        <div class="q-text">気になったのは、どんなことですか？</div>
-        <div class="q-options">
-          <button class="q-btn" onclick="nextStep(2,'physical')">子どもの体にアザや傷がある</button>
-          <button class="q-btn" onclick="nextStep(2,'emotional')">子どもが泣き声・叫び声をあげている</button>
-          <button class="q-btn" onclick="nextStep(2,'neglect')">子どもが不潔・栄養不足に見える</button>
-          <button class="q-btn" onclick="nextStep(2,'other')">なんとなく様子がおかしい気がする</button>
-        </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-n">1</div>
+      <div class="step-b">
+        <div class="step-t">状況を整理する</div>
+        <div class="step-d">正確さは不要です。「○○な気がした」だけで十分。</div>
+        <span class="step-tag">証拠は不要</span>
       </div>
     </div>
-
-    <!-- Q2 -->
-    <div class="flow-step" id="step-2">
-      <div class="question-card">
-        <div class="q-num">Q 02 / 03</div>
-        <div class="q-text">それは一度だけですか、それとも繰り返しありますか？</div>
-        <div class="q-options">
-          <button class="q-btn" onclick="nextStep(3,'repeat')">繰り返し見ている・聞こえる</button>
-          <button class="q-btn" onclick="nextStep(3,'once')">今日はじめて気になった</button>
-          <button class="q-btn" onclick="nextStep(3,'unsure')">わからない</button>
-        </div>
+    <div class="step">
+      <div class="step-n">2</div>
+      <div class="step-b">
+        <div class="step-t">相談先を選ぶ</div>
+        <div class="step-d">189（児童相談所）か、地域の子育て支援センター。どちらも無料・匿名で話を聞いてくれます。</div>
+        <span class="step-tag">どちらでもOK</span>
       </div>
     </div>
-
-    <!-- Q3 -->
-    <div class="flow-step" id="step-3">
-      <div class="question-card">
-        <div class="q-num">Q 03 / 03</div>
-        <div class="q-text">その子どもは今、安全だと思いますか？</div>
-        <div class="q-options">
-          <button class="q-btn" onclick="showResult('urgent')">今すぐ危険な状況かもしれない</button>
-          <button class="q-btn" onclick="showResult('concern')">今は大丈夫だが心配</button>
-          <button class="q-btn" onclick="showResult('unsure')">判断できない</button>
-        </div>
+    <div class="step">
+      <div class="step-n">3</div>
+      <div class="step-b">
+        <div class="step-t">「気になることがある」と伝える</div>
+        <div class="step-d">それだけで構いません。住所・名前は不要です。</div>
+        <span class="step-tag">わかる範囲だけ</span>
       </div>
     </div>
-
-    <!-- RESULT -->
-    <div class="flow-step" id="step-result">
-      <div class="result-card" id="result-content"></div>
-      <button style="margin-top:16px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;width:100%;text-align:center;padding:8px;" onclick="resetCheck()">最初からやり直す</button>
-    </div>
+  </div>
+  <div class="report-cta">
+    <button class="call-btn" onclick="alert('実装時は tel:189 に発信します')">📞　相談をはじめる（189）</button>
+    <div class="call-note">24時間・365日対応 / 無料 / 匿名可<br>児童虐待防止法 第6条により通報者情報は保護されます</div>
   </div>
 </div>
 
-<!-- ④ REPORT -->
-<div class="screen" id="screen-report">
-  <div class="screen-header">
-    <div class="screen-label">REPORT GUIDE</div>
-    <div class="screen-title">通報は、<br><em>勇気</em>じゃない。<br>当然の行動。</div>
+<!-- ── MAP ── -->
+<div class="panel" id="p-map">
+  <div class="ph">
+    <div class="ph-eye">SUPPORT</div>
+    <div class="ph-title">迷ったらここに<br><span class="hl">相談</span>できます。</div>
   </div>
-
-  <div class="report-notice">
-    <div class="notice-title">✓ あなたを守るための3つの事実</div>
-    <div class="notice-body">
-      ① 匿名で通報できます<br>
-      ② 間違えても罰則は一切ありません<br>
-      ③ 通報者の情報は保護されます
+  <div class="map-search">
+    <div class="srow">
+      <input class="sinput" type="text" placeholder="都道府県・市区町村を入力">
+      <button class="sbtn">🔍</button>
     </div>
   </div>
-
-  <div class="steps-list">
-    <div class="step-item">
-      <div class="step-num">1</div>
-      <div class="step-content">
-        <h3>189（いちはやく）に電話する</h3>
-        <p>24時間365日つながる全国共通ダイヤル。無料。どの都道府県からでも地域の児童相談所に転送されます。</p>
-        <span class="step-link">→ 匿名でOK / 名前を言う必要なし</span>
-      </div>
+  <div class="map-ph">
+    <div class="map-ph-icon">🗺️</div>
+    <div class="map-ph-txt">地図表示（Google Maps API連携予定）</div>
+  </div>
+  <div class="pin189">
+    <span class="p189i">📞</span>
+    <div class="p189b">
+      <div class="p189name">児童相談所 全国共通ダイヤル</div>
+      <div class="p189sub">24時間 / 無料 / 匿名 / どこからでも</div>
     </div>
-    <div class="step-item">
-      <div class="step-num">2</div>
-      <div class="step-content">
-        <h3>「気になることがある」だけで大丈夫</h3>
-        <p>確信がなくても通報できます。専門家が状況を判断します。あなたは「気になった」という事実を伝えるだけ。</p>
-        <span class="step-link">→ 証拠は不要です</span>
-      </div>
-    </div>
-    <div class="step-item">
-      <div class="step-num">3</div>
-      <div class="step-content">
-        <h3>住所・名前がわからなくても可能</h3>
-        <p>「○○マンションの△階くらい」「小学校低学年くらいの男の子」など、わかる範囲だけで構いません。</p>
-        <span class="step-link">→ おおよその情報でOK</span>
-      </div>
-    </div>
+    <span class="p189num">189</span>
   </div>
-
-  <button class="call-btn" onclick="alert('実際のアプリでは189に発信します')">
-    <span class="call-icon">📞</span>
-    189（いちはやく）に電話する
-  </button>
-
-  <div class="anon-note">
-    通報・相談は法律上の義務であり、<br>
-    通報者の情報は秘密が守られます（児童虐待防止法 第6条）
-  </div>
-</div>
-
-<!-- ⑤ MAP -->
-<div class="screen" id="screen-map">
-  <div class="screen-header">
-    <div class="screen-label">SUPPORT NETWORK</div>
-    <div class="screen-title">近くに、<br><em>必ず</em>誰かいる。</div>
-  </div>
-
-  <div class="search-bar">
-    <input class="search-input" type="text" placeholder="市区町村で検索（例：大津市）" value="大津市">
-    <button class="search-btn">🔍</button>
-  </div>
-
-  <div class="map-placeholder">
-    <div class="map-icon">🗺️</div>
-    <div class="map-note" style="font-size:12px;color:var(--muted);text-align:center;">地図表示エリア<br>（実装時はGoogle Maps API連携）</div>
-  </div>
-
-  <div class="facility-list">
-    <div class="facility-card">
-      <span class="fac-icon">🏛️</span>
+  <div class="fac-list">
+    <div class="fac-lbl">全国 主要窓口</div>
+    <div class="fac">
+      <span class="fac-icon">📞</span>
       <div class="fac-info">
-        <div class="fac-name">滋賀県中央児童相談所</div>
-        <div class="fac-detail">大津市 / 077-562-1121<br>月〜金 8:30〜17:15</div>
+        <div class="fac-name">子どもの虐待ホットライン</div>
+        <div class="fac-detail">0120-015-820 / 24時間<br>NPO法人 児童虐待防止全国ネットワーク</div>
       </div>
-      <span class="fac-badge badge-24">189</span>
+      <span class="badge b24">24h</span>
     </div>
-    <div class="facility-card">
-      <span class="fac-icon">🏠</span>
-      <div class="fac-info">
-        <div class="fac-name">大津市 子育て総合支援センター</div>
-        <div class="fac-detail">大津市御陵町 / 077-527-5525<br>月〜土 9:00〜17:00</div>
-      </div>
-      <span class="fac-badge badge-free">無料</span>
-    </div>
-    <div class="facility-card">
+    <div class="fac">
       <span class="fac-icon">💬</span>
       <div class="fac-info">
         <div class="fac-name">よりそいホットライン</div>
-        <div class="fac-detail">0120-279-338<br>24時間 / 無料 / 匿名</div>
+        <div class="fac-detail">0120-279-338 / 24時間 / 無料<br>一般社団法人 社会的包摂サポートセンター</div>
       </div>
-      <span class="fac-badge badge-24">24h</span>
+      <span class="badge b24">24h</span>
     </div>
-    <div class="facility-card">
-      <span class="fac-icon">👶</span>
+    <div class="fac">
+      <span class="fac-icon">📱</span>
       <div class="fac-info">
-        <div class="fac-name">大津市 家庭児童相談室</div>
-        <div class="fac-detail">大津市浜大津 / 077-528-2652<br>月〜金 9:00〜17:00</div>
+        <div class="fac-name">子どもSOS相談窓口（文科省）</div>
+        <div class="fac-detail">0120-0-78310 / 24時間<br>いじめ・虐待・家庭内問題の相談</div>
       </div>
-      <span class="fac-badge badge-free">無料</span>
+      <span class="badge b24">24h</span>
+    </div>
+    <div class="fac">
+      <span class="fac-icon">🏛️</span>
+      <div class="fac-info">
+        <div class="fac-name">各都道府県 児童相談所</div>
+        <div class="fac-detail">189（いちはやく）に発信すると<br>お近くの児童相談所に自動転送されます</div>
+      </div>
+      <span class="badge bfree">無料</span>
+    </div>
+    <div class="fac">
+      <span class="fac-icon">🏠</span>
+      <div class="fac-info">
+        <div class="fac-name">市区町村 子育て支援センター</div>
+        <div class="fac-detail">お住まいの市区町村の窓口へ。<br>相談・見守り・専門家への橋渡しが可能。</div>
+      </div>
+      <span class="badge bfree">相談</span>
     </div>
   </div>
 </div>
 
-<!-- NAV -->
-<nav>
-  <button class="nav-item active" onclick="go('home')" id="nav-home">
-    <span class="nav-icon">◉</span>
-    <span>ホーム</span>
-  </button>
-  <button class="nav-item" onclick="go('data')" id="nav-data">
-    <span class="nav-icon">▦</span>
-    <span>データ</span>
-  </button>
-  <button class="nav-item" onclick="go('check')" id="nav-check">
-    <span class="nav-icon">◈</span>
-    <span>チェック</span>
-  </button>
-  <button class="nav-item" onclick="go('report')" id="nav-report">
-    <span class="nav-icon">◎</span>
-    <span>通報</span>
-  </button>
-  <button class="nav-item" onclick="go('map')" id="nav-map">
-    <span class="nav-icon">◬</span>
-    <span>支援機関</span>
-  </button>
+<!-- ── ABOUT ── -->
+<div class="panel" id="p-about">
+  <div class="ph">
+    <div class="ph-eye">ABOUT</div>
+    <div class="ph-title">なぜ、この<br><span class="hl">アプリ</span>を<br>作ったのか。</div>
+  </div>
+
+  <div class="proto-banner">
+    <span class="pb-icon">🛠️</span>
+    <div class="pb-text"><b>プロトタイプ版</b> — 現在開発中です。ご意見・ご連絡をお待ちしています。</div>
+  </div>
+
+  <div class="sec" style="padding-top:24px">
+    <div class="about-body">
+      2歳の娘を見ていて、ふと思いました。なぜ虐待はなくならないのか。<br><br>
+      気づいている人がいても、動けない。「気のせいかも」「間違えたら」——その壁を壊したくて、このアプリを作り始めました。<br><br>
+      「通報」という言葉が重くても、「相談」なら一歩踏み出せるかもしれない。<b>気づきを行動に翻訳する</b>ためのインターフェースです。
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec" style="padding-top:20px;padding-bottom:14px">
+    <div class="sec-label">運営</div>
+  </div>
+  <div class="studio-card">
+    <div class="sc-logo">
+      <svg viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="9" stroke="white" stroke-width="1.2"/>
+        <circle cx="11" cy="11" r="2.5" fill="white" opacity=".3"/>
+        <circle cx="11" cy="11" r="1" fill="white"/>
+        <line x1="11" y1="2"    x2="11" y2="5.5"  stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="11" y1="16.5" x2="11" y2="20"   stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="2"  y1="11"   x2="5.5" y2="11"  stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+        <line x1="16.5" y1="11" x2="20" y2="11"   stroke="white" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="sc-body">
+      <div class="sc-name">Kinoshita Studio</div>
+      <div class="sc-url">kinoshitastudio.github.io</div>
+    </div>
+    <span class="sc-arrow">›</span>
+  </div>
+  <div class="sec" style="padding-top:14px">
+    <div class="about-body">滋賀県を拠点とするUX/UIデザインスタジオ。「体験翻訳家」として、ブランドと生活者の体験ギャップを設計で埋めることを専門としています。</div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sec" style="padding-top:20px">
+    <div class="sec-label">お問い合わせ</div>
+    <div class="about-body" style="margin-bottom:16px">行政・教育機関・メディア・支援団体の方からのご連絡をお待ちしています。協力・提携・取材のご相談もこちらから。</div>
+  </div>
+  <div style="padding:0 var(--pad) 28px;display:flex;flex-direction:column;gap:10px;">
+    <div><label class="cf-lbl">お名前・団体名</label><input class="cf-input" type="text" placeholder="例：山田 太郎 / ○○市役所"></div>
+    <div><label class="cf-lbl">メールアドレス</label><input class="cf-input" type="email" placeholder="例：info@example.com"></div>
+    <div>
+      <label class="cf-lbl">お問い合わせ種別</label>
+      <select class="cf-select">
+        <option value="">選択してください</option>
+        <option>行政・自治体との連携について</option>
+        <option>教育・学校現場での活用について</option>
+        <option>メディア・取材について</option>
+        <option>支援団体・NPOとの協力について</option>
+        <option>その他</option>
+      </select>
+    </div>
+    <div><label class="cf-lbl">メッセージ</label><textarea class="cf-textarea" placeholder="ご用件をお書きください"></textarea></div>
+    <button class="cf-submit" onclick="handleContact()">送信する</button>
+    <div class="cf-note">いただいた情報はお問い合わせの対応にのみ使用します。<br>通常3営業日以内にご返信します。</div>
+  </div>
+</div>
+
+</div><!-- /panels -->
+
+<!-- TABBAR -->
+<nav class="tabbar">
+  <button class="tab on" id="t-home"   onclick="switchTab('home')"><span class="tab-icon">◉</span><span>ホーム</span></button>
+  <button class="tab"    id="t-check"  onclick="switchTab('check')"><span class="tab-icon">◈</span><span>チェック</span></button>
+  <button class="tab"    id="t-report" onclick="switchTab('report')"><span class="tab-icon">◎</span><span>相談</span></button>
+  <button class="tab"    id="t-map"    onclick="switchTab('map')"><span class="tab-icon">◬</span><span>支援機関</span></button>
+  <button class="tab"    id="t-data"   onclick="switchTab('data')"><span class="tab-icon">▦</span><span>データ</span></button>
+  <button class="tab"    id="t-about"  onclick="switchTab('about')"><span class="tab-icon">ℹ</span><span>概要</span></button>
 </nav>
+</div><!-- /main -->
+</div><!-- /app -->
 
 <script>
-// NAV
-function go(screen) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('screen-' + screen).classList.add('active');
-  document.getElementById('nav-' + screen).classList.add('active');
-}
+/* ── 47都道府県 + 件数レベル(0-4) ── */
+const PREFS = [
+  ['北海道',3],['青森',1],['岩手',1],['宮城',2],['秋田',1],['山形',1],['福島',2],
+  ['茨城',2],['栃木',2],['群馬',2],['埼玉',4],['千葉',3],['東京',4],['神奈川',4],
+  ['新潟',1],['富山',1],['石川',1],['福井',1],['山梨',1],['長野',2],
+  ['岐阜',2],['静岡',2],['愛知',4],['三重',2],
+  ['滋賀',1],['京都',2],['大阪',4],['兵庫',3],['奈良',1],['和歌山',1],
+  ['鳥取',0],['島根',0],['岡山',2],['広島',2],['山口',1],
+  ['徳島',1],['香川',1],['愛媛',1],['高知',1],
+  ['福岡',3],['佐賀',1],['長崎',1],['熊本',2],['大分',1],['宮崎',1],['鹿児島',2],['沖縄',2]
+];
 
-// COUNTER animation
-function animateCounter() {
-  const target = 601; // 219170 / 365
-  let current = 0;
-  const el = document.getElementById('counter');
-  const step = target / 60;
-  const timer = setInterval(() => {
-    current = Math.min(current + step, target);
-    el.textContent = Math.round(current).toLocaleString();
-    if (current >= target) clearInterval(timer);
-  }, 20);
-}
-animateCounter();
-
-// HEATMAP
-const heatData = [4,3,2,2,1,3,4,3, 2,1,1,2,3,2,1,1, 4,3,2,1,2,3,2,2, 1,1,2,3,2,1,1,2, 3,4,2,1,2,1,2,3, 1,2,1,1,1,2,1,0];
-const heatmap = document.getElementById('heatmap');
-heatData.forEach((v, i) => {
+/* build heatmap */
+const hm = document.getElementById('heatmap');
+PREFS.forEach(([name, level]) => {
   const cell = document.createElement('div');
-  cell.className = 'heat-cell heat-' + v;
-  cell.title = ['北海道','青森','岩手','宮城','秋田','山形','福島','茨城','栃木','群馬','埼玉','千葉','東京','神奈川','新潟','富山','石川','福井','山梨','長野','岐阜','静岡','愛知','三重','滋賀','京都','大阪','兵庫','奈良','和歌山','鳥取','島根','岡山','広島','山口','徳島','香川','愛媛','高知','福岡','佐賀','長崎','熊本','大分','宮崎','鹿児島'][i] || '';
-  heatmap.appendChild(cell);
+  cell.className = 'hm-cell';
+  const bg = document.createElement('div');
+  bg.className = `hm-cell-bg hc${level}`;
+  const lbl = document.createElement('div');
+  lbl.className = 'hm-label';
+  // shorten long names for label
+  const short = name.replace('都','').replace('道','').replace('府','').replace('県','');
+  lbl.textContent = short;
+  cell.appendChild(bg);
+  cell.appendChild(lbl);
+  hm.appendChild(cell);
 });
 
-// CHECK FLOW
-let currentStep = 1;
-let answers = {};
-
-function nextStep(step, answer) {
-  answers[currentStep] = answer;
-  document.getElementById('step-' + currentStep).classList.remove('active');
-  currentStep = step;
-  document.getElementById('step-' + step).classList.add('active');
+/* ── ENTRY → APP ── */
+function enterApp(tab) {
+  document.getElementById('entry').classList.add('hidden');
+  document.getElementById('main').classList.add('visible');
+  switchTab(tab);
 }
 
-function showResult(type) {
-  document.getElementById('step-' + currentStep).classList.remove('active');
-  document.getElementById('step-result').classList.add('active');
+/* ── TAB SWITCH ── */
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('p-' + id).classList.add('on');
+  document.getElementById('t-' + id).classList.add('on');
+  document.getElementById('p-' + id).scrollTop = 0;
+  if (id === 'data') startCounter();
+}
 
-  const results = {
-    urgent: {
-      icon: '🚨',
-      title: '今すぐ189へ',
-      body: '今すぐ危険な状況の可能性があります。\n「間違いかも」と思っていても大丈夫。\n189に電話してください。専門家が判断します。',
-      btn: '189に電話する',
-      action: () => go('report')
-    },
-    concern: {
-      icon: '💛',
-      title: '相談してみましょう',
-      body: '確信がなくても相談できます。\n「気になることがある」それだけで十分です。\n地域の支援機関に話してみてください。',
-      btn: '相談窓口を見る',
-      action: () => go('map')
-    },
-    unsure: {
-      icon: '💬',
-      title: '話すことから始めよう',
-      body: '「わからない」という感覚を大切にしてください。\nまずは相談窓口に話すだけでも構いません。\nあなたの直感は、正しいかもしれません。',
-      btn: '相談窓口を探す',
-      action: () => go('map')
-    }
+/* ── COUNTER ── */
+let counterDone = false;
+function startCounter() {
+  if (counterDone) return;
+  counterDone = true;
+  const target = 600;
+  let cur = 0;
+  const el = document.getElementById('ch-num');
+  const t = setInterval(() => {
+    cur = Math.min(cur + target / 55, target);
+    el.textContent = Math.round(cur).toLocaleString();
+    if (cur >= target) clearInterval(t);
+  }, 18);
+}
+
+/* ── CHECK FLOW ── */
+let cs = 1;
+function qs(next) {
+  document.getElementById('s' + cs).classList.remove('on');
+  cs = next;
+  document.getElementById('s' + cs).classList.add('on');
+}
+function qr(type) {
+  document.getElementById('s' + cs).classList.remove('on');
+  document.getElementById('sr').classList.add('on');
+  const R = {
+    low:  { band:'low',  badge:'low',  label:'WATCH',    title:'今すぐ行動する\n必要はありません',       body:'ただ、記録しておくことで守れる可能性があります。繰り返されるようなら、相談を検討してみてください。', btn:'green', btnTxt:'記録しておく',        act:"alert('記録機能は次バージョンで実装予定です')" },
+    mid:  { band:'mid',  badge:'mid',  label:'CONSIDER', title:'見守るだけでは\n危険な可能性があります', body:'確信がなくても大丈夫です。\n一度、相談を検討してみてください。話を聞いてもらうだけでも構いません。', btn:'amber', btnTxt:'相談窓口を見る',      act:"switchTab('map')" },
+    high: { band:'high', badge:'high', label:'ACT NOW',  title:'すぐに相談することを\nおすすめします',   body:'「間違いかも」と思っていても、それで十分です。\n189に電話してください。専門家が判断します。',      btn:'red',   btnTxt:'相談をはじめる（189）', act:"switchTab('report')" }
   };
-
-  const r = results[type];
-  const el = document.getElementById('result-content');
-  el.innerHTML = `
-    <div class="result-icon">${r.icon}</div>
-    <div class="result-title">${r.title}</div>
-    <div class="result-body" style="white-space:pre-line">${r.body}</div>
-    <button class="result-action" id="result-btn">${r.btn}</button>
-  `;
-  document.getElementById('result-btn').onclick = r.action;
+  const r = R[type];
+  document.getElementById('rc').innerHTML = `
+    <div class="rband ${r.band}"></div>
+    <div class="rinner">
+      <span class="rbadge ${r.badge}">${r.label}</span>
+      <div class="rtitle" style="white-space:pre-line">${r.title}</div>
+      <div class="rbody">${r.body}</div>
+      <button class="rbtn ${r.btn}" onclick="${r.act}">${r.btnTxt}</button>
+      <button class="rmemo" onclick="alert('記録機能は次バージョンで実装予定です')">📝 気になったことを記録しておく</button>
+    </div>`;
+}
+function qreset() {
+  document.querySelectorAll('.fstep').forEach(s => s.classList.remove('on'));
+  cs = 1;
+  document.getElementById('s1').classList.add('on');
 }
 
-function resetCheck() {
-  document.querySelectorAll('.flow-step').forEach(s => s.classList.remove('active'));
-  currentStep = 1;
-  answers = {};
-  document.getElementById('step-1').classList.add('active');
+/* ── CONTACT ── */
+function handleContact() {
+  const fields = document.querySelectorAll('#p-about .cf-input, #p-about .cf-select, #p-about .cf-textarea');
+  let ok = true;
+  fields.forEach(f => { if (!f.value.trim()) ok = false; });
+  if (!ok) { alert('すべての項目を入力してください。'); return; }
+  alert('送信しました。\n（プロトタイプ版のため実際には送信されません。\n正式版ではKinoshita Studioへ届きます）');
 }
 </script>
 </body>
